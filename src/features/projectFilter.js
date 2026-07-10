@@ -1,10 +1,18 @@
 // P1 - client-side project filter for the Time list (experimental).
 //
 // solidtime only exposes filtering on the Reporting tab, not on Time/Timesheet.
-// We add a dropdown and hide non-matching rows in place. This is best-effort:
-// it reads each row's project from the project dropdown trigger (a colour dot +
-// a name span, see TimeTrackerProjectTaskDropdown.vue). If solidtime restyles
-// that trigger, update ROW_PROJECT_DOT below.
+// We add a dropdown and hide non-matching rows in place.
+//
+// No-flicker strategy for infinite scroll: while a project is selected we put
+// html.stut-filtering on the root and hide every row/heading that is NOT marked
+// .stut-match (see tweaks.css). Newly streamed-in rows therefore start hidden
+// and only appear once the classifier tags them — the user never sees a flash of
+// unfiltered rows. A rAF-throttled MutationObserver reclassifies immediately so
+// matching rows appear within a frame.
+//
+// Reading a row's project relies on the project dropdown trigger (colour dot +
+// name span, see TimeTrackerProjectTaskDropdown.vue). If solidtime restyles that
+// trigger, update ROW_PROJECT_DOT below.
 (function () {
     const STUT = (window.STUT = window.STUT || {});
 
@@ -12,13 +20,13 @@
     const NONE = '__none__';
     const ALL = '__all__';
     const ROW = '[data-testid="time_entry_row"]';
-    // First inline-coloured round dot in a row belongs to the project trigger
-    // (description comes before it, tags after).
     const ROW_PROJECT_DOT = 'div.rounded-full[style*="background"]';
 
     let enabled = false;
     let selected = ALL;
     let projectNames = new Set();
+    let observer = null;
+    let rafPending = false;
 
     function rowProjectName(row) {
         const dot = row.querySelector(ROW_PROJECT_DOT);
@@ -28,64 +36,92 @@
     }
 
     function rowMatches(row) {
-        if (selected === ALL) return true;
         const name = rowProjectName(row);
-        if (selected === NONE) {
-            // "No project" rows show a placeholder that is not a real project name.
-            return !name || !projectNames.has(name);
-        }
+        if (selected === NONE) return !name || !projectNames.has(name);
         return name === selected;
     }
 
-    function applyFilter() {
-        if (!enabled) return;
-        const rows = document.querySelectorAll(ROW);
-        let shown = 0;
-        rows.forEach((row) => {
-            const ok = rowMatches(row);
-            row.classList.toggle('stut-filtered-out', !ok);
-            if (ok) shown++;
-        });
-        hideEmptyHeadings();
-        const badge = document.querySelector('#' + CONTROL_ID + ' .stut-count');
-        if (badge) badge.textContent = selected === ALL ? '' : `${shown} shown`;
+    function setFiltering(on) {
+        document.documentElement.classList.toggle('stut-filtering', on);
     }
 
-    // A day heading whose entire run of rows is filtered out should hide too.
-    function hideEmptyHeadings() {
-        const rows = Array.from(document.querySelectorAll(ROW));
-        const headings = new Map(); // heading -> anyVisible
+    // Mark matching rows/headings with .stut-match; CSS hides everything else.
+    function classify() {
+        if (!enabled || selected === ALL) return;
+        const rows = document.querySelectorAll(ROW);
+        let shown = 0;
+        const headingVisible = new Map();
         rows.forEach((row) => {
+            const ok = rowMatches(row);
+            row.classList.toggle('stut-match', ok);
+            if (ok) shown++;
             let el = row.previousElementSibling;
             while (el && el.matches(ROW)) el = el.previousElementSibling;
-            if (!el) return;
-            const visible = !row.classList.contains('stut-filtered-out');
-            headings.set(el, headings.get(el) || visible);
+            if (el) {
+                el.classList.add('stut-head');
+                headingVisible.set(el, (headingVisible.get(el) || false) || ok);
+            }
         });
-        headings.forEach((anyVisible, heading) => {
-            heading.classList.toggle('stut-filtered-out', !anyVisible);
+        headingVisible.forEach((visible, heading) => {
+            heading.classList.toggle('stut-match', visible);
         });
+        const badge = document.querySelector('#' + CONTROL_ID + ' .stut-count');
+        if (badge) badge.textContent = `${shown} shown`;
+    }
+
+    function scheduleClassify() {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+            rafPending = false;
+            classify();
+        });
+    }
+
+    function startObserver() {
+        if (observer) return;
+        observer = new MutationObserver(() => {
+            if (enabled && selected !== ALL) scheduleClassify();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    function stopObserver() {
+        if (observer) {
+            observer.disconnect();
+            observer = null;
+        }
+    }
+
+    function clearMarks() {
+        setFiltering(false);
+        document
+            .querySelectorAll('.stut-match, .stut-head')
+            .forEach((el) => el.classList.remove('stut-match', 'stut-head'));
+    }
+
+    function onSelect(value) {
+        selected = value;
+        if (selected === ALL) {
+            clearMarks();
+            const badge = document.querySelector('#' + CONTROL_ID + ' .stut-count');
+            if (badge) badge.textContent = '';
+        } else {
+            setFiltering(true);
+            classify();
+        }
     }
 
     function buildControl() {
         if (document.getElementById(CONTROL_ID)) return;
         const bar = document.getElementById('stut-summary-bar');
-        const anchor = bar || null;
-        if (!anchor) return; // summary bar hosts the control; nothing to do yet
-
+        if (!bar) return; // summary bar hosts the control
         const wrap = document.createElement('div');
         wrap.id = CONTROL_ID;
-        wrap.innerHTML = `
-            <label>Project</label>
-            <select></select>
-            <span class="stut-count"></span>`;
-        const select = wrap.querySelector('select');
-        select.addEventListener('change', () => {
-            selected = select.value;
-            applyFilter();
-        });
+        wrap.innerHTML = `<label>Project</label><select></select><span class="stut-count"></span>`;
+        wrap.querySelector('select').addEventListener('change', (e) => onSelect(e.target.value));
         bar.appendChild(wrap);
-        populate(select);
+        populate(wrap.querySelector('select'));
     }
 
     async function populate(select) {
@@ -118,29 +154,28 @@
         );
     }
 
-    function clearAll() {
-        document
-            .querySelectorAll('.stut-filtered-out')
-            .forEach((el) => el.classList.remove('stut-filtered-out'));
-        const control = document.getElementById(CONTROL_ID);
-        if (control) control.remove();
-    }
-
     STUT.projectFilter = {
         apply(on) {
             enabled = on;
             if (!on) {
                 selected = ALL;
-                clearAll();
+                stopObserver();
+                clearMarks();
+                const control = document.getElementById(CONTROL_ID);
+                if (control) control.remove();
                 return;
             }
             buildControl();
-            applyFilter();
+            startObserver();
+            if (selected !== ALL) {
+                setFiltering(true);
+                classify();
+            }
         },
         onDomChange() {
             if (!enabled) return;
             buildControl();
-            applyFilter();
+            if (selected !== ALL) classify();
         },
     };
 })();

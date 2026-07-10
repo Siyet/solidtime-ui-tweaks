@@ -106,8 +106,12 @@ html.stut-hide-billing [data-testid='dashboard_billable_amount'] {
     display: inline-block;
 }
 
-/* Rows/headings hidden by the client-side project filter. */
-.stut-filtered-out {
+/* Client-side project filter. While a project is selected, html.stut-filtering
+ * is set and only rows/headings the classifier marks .stut-match stay visible.
+ * Hiding-by-default means rows streamed in by infinite scroll never flash
+ * unfiltered before the classifier runs. */
+html.stut-filtering [data-testid='time_entry_row']:not(.stut-match),
+html.stut-filtering .stut-head:not(.stut-match) {
     display: none !important;
 }
 
