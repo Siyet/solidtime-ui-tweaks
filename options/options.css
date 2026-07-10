@@ -1,0 +1,86 @@
+:root {
+    color-scheme: light dark;
+}
+body {
+    margin: 0;
+    padding: 32px;
+    font:
+        14px/1.5 system-ui,
+        sans-serif;
+    background: Canvas;
+    color: CanvasText;
+}
+main {
+    max-width: 640px;
+    margin: 0 auto;
+}
+h1 {
+    font-size: 20px;
+}
+section {
+    margin: 28px 0;
+    padding: 18px;
+    border: 1px solid color-mix(in srgb, CanvasText 15%, transparent);
+    border-radius: 10px;
+}
+h2 {
+    font-size: 15px;
+    margin: 0 0 6px;
+}
+p {
+    opacity: 0.8;
+    margin: 0 0 12px;
+}
+.add-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+input[type='url'],
+input[type='password'] {
+    flex: 1 1 260px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, CanvasText 25%, transparent);
+    background: Field;
+    color: FieldText;
+}
+button {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 0;
+    background: color-mix(in srgb, CanvasText 85%, transparent);
+    color: Canvas;
+    cursor: pointer;
+    font-weight: 600;
+}
+button.secondary {
+    background: color-mix(in srgb, CanvasText 20%, transparent);
+    color: CanvasText;
+}
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+}
+li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: color-mix(in srgb, CanvasText 8%, transparent);
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+}
+li button {
+    padding: 4px 10px;
+    background: transparent;
+    color: inherit;
+    border: 1px solid color-mix(in srgb, CanvasText 25%, transparent);
+}
+.status {
+    margin-top: 10px;
+    min-height: 1em;
+    font-size: 13px;
+}

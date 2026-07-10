@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <link rel="stylesheet" href="options.css" />
+    </head>
+    <body>
+        <main>
+            <h1>Solidtime UI Tweaks - Options</h1>
+
+            <section>
+                <h2>Self-hosted instances</h2>
+                <p>
+                    app.solidtime.io works out of the box. To use the extension on your own
+                    solidtime instance, add its origin below. Chrome will ask for permission for
+                    that site.
+                </p>
+                <div class="add-row">
+                    <input
+                        id="host-input"
+                        type="url"
+                        placeholder="https://time.example.com"
+                        spellcheck="false" />
+                    <button id="host-add">Add</button>
+                </div>
+                <ul id="host-list"></ul>
+            </section>
+
+            <section>
+                <h2>Totals API token (optional)</h2>
+                <p>
+                    The Today / week summary normally uses your logged-in session. If it stays
+                    empty, paste a personal API token (Profile → API Tokens in solidtime) as a
+                    fallback. Stored locally, never synced.
+                </p>
+                <div class="add-row">
+                    <input
+                        id="token-input"
+                        type="password"
+                        placeholder="solidtime API token"
+                        spellcheck="false" />
+                    <button id="token-save">Save</button>
+                    <button id="token-clear" class="secondary">Clear</button>
+                </div>
+                <p id="token-status" class="status"></p>
+            </section>
+        </main>
+        <script src="options.js"></script>
+    </body>
+</html>

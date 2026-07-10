@@ -1,0 +1,118 @@
+/* Solidtime UI Tweaks - injected stylesheet.
+ *
+ * Selectors are grounded in solidtime's open-source frontend (Vue components in
+ * resources/js). The most stable anchors are semantic (aria-label) and
+ * data-testid attributes; Tailwind utility classes are avoided where possible
+ * because they churn between releases. If solidtime changes these, the fix is a
+ * one-line selector update here - PRs welcome.
+ */
+
+/* ------------------------------------------------------------------ *
+ * P2 - hide billing / currency, gated by html.stut-hide-billing
+ * ------------------------------------------------------------------ */
+
+/* The per-entry billable toggle (the $ / EUR icon on every time row, in the
+ * Time list, Timesheet, Calendar popover and the sidebar timer). aria-label is
+ * hardcoded English in BillableToggleButton.vue. */
+html.stut-hide-billing button[aria-label='Billable'],
+html.stut-hide-billing button[aria-label='Non Billable'] {
+    display: none !important;
+}
+
+/* Reporting: the cost column cells/header carry these test ids in
+ * ReportingRow / ReportingOverview. Hidden best-effort. */
+html.stut-hide-billing [data-testid='reporting_cost'],
+html.stut-hide-billing [data-testid='reporting_billable_amount'],
+html.stut-hide-billing [data-testid='dashboard_billable_amount'] {
+    display: none !important;
+}
+
+/* ------------------------------------------------------------------ *
+ * P3 - prominent day totals + our injected summary bar
+ * ------------------------------------------------------------------ */
+
+.stut-day-total {
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    color: var(--color-text-primary, currentColor) !important;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    padding: 1px 8px;
+    border-radius: 6px;
+}
+
+#stut-summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    align-items: center;
+    padding: 10px 16px;
+    margin: 0 0 4px 0;
+    border-bottom: 1px solid var(--color-border-primary, rgba(120, 120, 120, 0.25));
+    font:
+        13px/1.3 system-ui,
+        sans-serif;
+}
+
+#stut-summary-bar .stut-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+#stut-summary-bar .stut-metric .stut-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.6;
+}
+
+#stut-summary-bar .stut-metric .stut-value {
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+#stut-summary-bar .stut-spacer {
+    flex: 1 1 auto;
+}
+
+/* ------------------------------------------------------------------ *
+ * P1 - project filter control
+ * ------------------------------------------------------------------ */
+
+#stut-project-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font:
+        13px system-ui,
+        sans-serif;
+}
+
+#stut-project-filter select {
+    appearance: auto;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-primary, rgba(120, 120, 120, 0.4));
+    background: var(--color-card-background, transparent);
+    color: inherit;
+    max-width: 220px;
+}
+
+#stut-project-filter .stut-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* Rows/headings hidden by the client-side project filter. */
+.stut-filtered-out {
+    display: none !important;
+}
+
+/* Small badge so it is obvious a filter is active. */
+#stut-project-filter .stut-count {
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+}
