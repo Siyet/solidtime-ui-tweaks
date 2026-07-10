@@ -123,12 +123,14 @@
         async durationBetween(startIso, endIso) {
             const ctx = await this.context();
             if (!ctx) return null;
+            // solidtime rejects fractional seconds on these filters.
+            const strip = (s) => String(s).replace(/\.\d{3}Z$/, 'Z');
             let total = 0;
             let byProject = {};
             const q = new URLSearchParams({
                 member_id: ctx.memberId,
-                start: startIso,
-                end: endIso,
+                start: strip(startIso),
+                end: strip(endIso),
                 limit: '500',
             });
             const page = await this.fetch(`/organizations/${ctx.orgId}/time-entries?${q}`);

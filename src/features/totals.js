@@ -18,10 +18,16 @@
         return `${m}m`;
     }
 
+    // solidtime's time-entry filters require Y-m-d\TH:i:s\Z with NO milliseconds;
+    // Date#toISOString() adds them, which yields a 422.
+    function iso(date) {
+        return date.toISOString().replace(/\.\d{3}Z$/, 'Z');
+    }
+
     function startOfTodayUtc() {
         const d = new Date();
         d.setHours(0, 0, 0, 0);
-        return d.toISOString();
+        return iso(d);
     }
 
     function startOfWeekUtc() {
@@ -30,7 +36,11 @@
         // Week starts Monday (solidtime default for this workspace).
         const day = (d.getDay() + 6) % 7; // Mon=0 .. Sun=6
         d.setDate(d.getDate() - day);
-        return d.toISOString();
+        return iso(d);
+    }
+
+    function nowUtc() {
+        return iso(new Date());
     }
 
     function isTimePage() {
@@ -75,8 +85,8 @@
         if (!bar) return;
         try {
             const [today, week] = await Promise.all([
-                STUT.api.durationBetween(startOfTodayUtc(), new Date().toISOString()),
-                STUT.api.durationBetween(startOfWeekUtc(), new Date().toISOString()),
+                STUT.api.durationBetween(startOfTodayUtc(), nowUtc()),
+                STUT.api.durationBetween(startOfWeekUtc(), nowUtc()),
             ]);
             if (today) bar.querySelector('[data-slot="today"]').textContent = secondsToHM(today.total);
             if (week) bar.querySelector('[data-slot="week"]').textContent = secondsToHM(week.total);
