@@ -22,9 +22,11 @@ and [#927 show totals](https://github.com/solidtime-io/solidtime/discussions/927
 
 ## Install (unpacked)
 
-1. `git clone` this repo.
+1. Get the code — either `git clone` this repo, or download the zip from the
+   [latest release](https://github.com/Siyet/solidtime-ui-tweaks/releases/latest)
+   and unzip it.
 2. Open `chrome://extensions`, enable **Developer mode**.
-3. **Load unpacked** → select the repo folder.
+3. **Load unpacked** → select the folder.
 4. Open [app.solidtime.io](https://app.solidtime.io) and reload the tab.
 
 Use the toolbar popup to turn tweaks on/off. Reload the solidtime tab after
